@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calibrated Confidence for Kilometre-Scale Feed-Forward SLAM</title>
+<link rel="stylesheet" href="vendor/reveal.min.css">
+<style>
+:root{ --ink:#1a1a1a; --text2:#555; --muted:#8a8a8a; --rule:#d4d4d4; --base:#bdbdbd; --acc:#2b5fad; }
+html,body{background:#fff;}
+.reveal{font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;font-size:25px;color:var(--ink);font-weight:400;}
+.reveal .slides{text-align:left;}
+.reveal .slides section{height:100%;box-sizing:border-box;padding:40px 56px 30px;line-height:1.4;}
+.reveal h1,.reveal h2,.reveal h3{margin:0;font-weight:600;color:var(--ink);}
+.reveal h2{font-size:36px;line-height:1.2;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--rule);}
+.reveal .sub{color:var(--text2);font-size:22px;margin:0 0 20px;max-width:1080px;}
+.reveal p{margin:0 0 12px;}
+.reveal ul{margin:0;padding-left:24px;}
+.reveal li{margin:0 0 11px;}
+.reveal b,.reveal strong{font-weight:600;}
+.reveal .num{font-variant-numeric:tabular-nums;}
+.reveal .small{font-size:19px;color:var(--text2);}
+.reveal .foot{position:absolute;left:56px;right:170px;bottom:24px;font-size:16px;color:var(--muted);}
+.reveal .progress{color:#9a9a9a;height:3px;}
+.reveal .controls{color:#777;}
+.reveal .slide-number{background:none;color:var(--muted);font-size:14px;right:132px;bottom:16px;font-family:inherit;}
+.reveal .slide-number a{color:inherit;text-decoration:none;}
+.cols{display:grid;gap:48px;align-items:start;}
+.c2{grid-template-columns:1fr 1fr;} .c64{grid-template-columns:1.45fr 1fr;} .c46{grid-template-columns:1fr 1.45fr;}
+.card h3{font-size:23px;margin-bottom:10px;}
+.take{margin-top:22px;font-size:25px;font-weight:600;}
+img.fig{display:block;max-width:100%;max-height:100%;margin:0 auto;}
+
+.title{display:grid!important;grid-template-columns:1.05fr 1fr;gap:20px;align-items:center;padding:0 0 0 64px!important;}
+.title h1{font-size:50px;line-height:1.12;}
+.title .who{margin-top:34px;font-size:25px;}
+.title .where{color:var(--text2);font-size:21px;margin-top:6px;}
+.title .art{height:100%;display:flex;align-items:center;overflow:hidden;}
+.title .art img{width:114%;max-width:none;max-height:none;margin:0 0 0 -14%;}
+.title .bar{display:none;}
+
+.pipe{display:flex;align-items:stretch;gap:0;margin:8px 0 28px;}
+.pipe .st{flex:1;border:1px solid #9a9a9a;padding:12px 14px;font-size:19px;line-height:1.3;color:var(--text2);}
+.pipe .st b{display:block;color:var(--ink);font-size:21px;margin-bottom:4px;}
+.pipe .st.hot{border:2px solid var(--ink);}
+.pipe .ar{flex:0 0 30px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:22px;}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;}
+.tile{border-top:1px solid var(--rule);padding:10px 0 0;}
+.tile .v{font-size:32px;font-weight:600;line-height:1.15;font-variant-numeric:tabular-nums;}
+.tile .l{font-size:17px;color:var(--text2);margin-top:3px;line-height:1.3;}
+
+.hb{display:grid;grid-template-columns:var(--lw,230px) 1fr 86px;gap:14px;align-items:center;margin-bottom:9px;font-size:21px;}
+.hb .tr{height:24px;border-left:1px solid var(--ink);}
+.hb .tr i{display:block;height:100%;background:var(--base);}
+.hb.k .tr i{background:var(--acc);}
+.hb b{font-variant-numeric:tabular-nums;font-weight:600;}
+.hb .n{color:var(--text2);}
+.grp{font-size:19px;font-weight:600;color:var(--ink);margin:14px 0 8px;}
+
+.eq{font-family:"Cambria Math",Cambria,"Times New Roman",serif;font-size:32px;padding:10px 0 6px;margin:8px 0 22px;text-align:center;}
+.eq i{font-style:italic;} .eq .lab{font-family:"Segoe UI",system-ui,sans-serif;font-size:15px;color:var(--text2);display:inline-block;text-align:center;line-height:1.1;vertical-align:top;}
+.eq .lab span{display:block;font-family:"Cambria Math",Cambria,serif;font-size:32px;color:var(--ink);border-bottom:1px solid var(--ink);padding-bottom:3px;margin-bottom:5px;}
+.reveal table.t{border-collapse:collapse;width:100%;font-size:22px;margin:0;}
+.reveal table.t th,.reveal table.t td{padding:7px 14px;text-align:right;border:0;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums;}
+.reveal table.t th:first-child,.reveal table.t td:first-child{text-align:left;}
+.reveal table.t thead th{font-weight:600;border-bottom:1.5px solid var(--ink);}
+.reveal table.t tr.hl td{font-weight:600;}
+.reveal table.t tr.sep td{border-top:1.5px solid var(--ink);}
+
+#cloud3d{position:relative;}
+#cloud3d .caps{display:grid;grid-template-columns:1fr 1fr;gap:0;font-size:22px;margin-bottom:6px;}
+#cloud3d .caps b{font-size:24px;}
+#cloud3d .stills{display:grid;grid-template-columns:1fr 1fr;gap:0;height:468px;}
+#cloud3d .stills img{width:100%;height:100%;object-fit:contain;margin:0;}
+#cloud3d .stage{display:none;height:468px;position:relative;border:1px solid var(--rule);overflow:hidden;cursor:grab;}
+#cloud3d .stage:active{cursor:grabbing;}
+#cloud3d .stage canvas{width:100%;height:100%;display:block;}
+#cloud3d .stage::after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px solid var(--rule);}
+#cloud3d.live .stills{display:none;} #cloud3d.live .stage{display:block;}
+#cloud3d .hint{position:absolute;right:12px;bottom:10px;font-size:15px;color:var(--muted);background:#ffffffd9;padding:3px 10px;z-index:2;}
+#cloud3d .hint button{font:inherit;color:var(--text2);text-decoration:underline;background:none;border:0;cursor:pointer;padding:0 0 0 8px;}
+.legend{display:flex;gap:26px;font-size:18px;color:var(--text2);margin-top:8px;align-items:center;}
+.legend i{display:inline-block;width:26px;height:3px;vertical-align:middle;margin-right:8px;}
+.legend i.sq{width:14px;height:14px;}
+svg text{font-family:"Segoe UI",system-ui,sans-serif;}
+</style>
+</head>
+<body>
+<div class="reveal"><div class="slides">
+
+<!-- 1 -->
+<section class="title">
+  <div>
+    <div class="bar"></div>
+    <h1>Calibrated Confidence for Kilometre-Scale Feed-Forward SLAM</h1>
+    <div class="who">Kavish Vora &nbsp;·&nbsp; Pranav Srivastava &nbsp;·&nbsp; Mehrish Khan</div>
+    <div class="where">Mobile Robotics, Monsoon 2026, IIIT Hyderabad</div>
+  </div>
+  <div class="art"><img src="img/cloud08_c4.png" alt="Reconstruction of KITTI drive 08"></div>
+</section>
+
+<!-- 2 -->
+<section>
+  <h2>VGGT-Long turns a long drive into a graph of short windows</h2>
+  <p class="sub">VGGT predicts poses, depth, points and a per-pixel confidence in one pass, but only for a few dozen frames at a time.</p>
+  <div class="pipe" style="zoom:1.12;margin-top:22px">
+    <div class="st"><b>Windows</b>30 frames, 15 shared with the next window</div><div class="ar">→</div>
+    <div class="st"><b>VGGT</b>one forward pass per window</div><div class="ar">→</div>
+    <div class="st"><b>Seams</b>Sim(3) between neighbours from the shared frames</div><div class="ar">→</div>
+    <div class="st"><b>Loops</b>revisits found by SALAD place recognition</div><div class="ar">→</div>
+    <div class="st hot"><b>Pose graph</b>Sim(3), every edge has the <b style="display:inline;font-size:inherit">same weight</b></div>
+  </div>
+  <div class="tiles" style="zoom:1.12">
+    <div class="tile"><div class="v">11</div><div class="l">KITTI odometry drives, 00 to 10</div></div>
+    <div class="tile"><div class="v">22 km</div><div class="l">23,201 monocular frames</div></div>
+    <div class="tile"><div class="v">3</div><div class="l">window sizes: 30/15, 60/30 and 75/30 frames</div></div>
+    <div class="tile"><div class="v">44.70 m</div><div class="l">mean error of VGGT-Long at 30/15, as in its paper</div></div>
+  </div>
+  <div class="foot">ATE: absolute trajectory error, after aligning the estimated trajectory to the ground truth.</div>
+</section>
+
+<!-- 3 -->
+<section>
+  <h2>Some edges are clearly worse than others. Can VGGT's own confidence tell us which?</h2>
+  <p class="sub">Calibrated confidence should give better edge weights than equal weights, with no training.</p>
+  <div class="cols c2" style="margin-top:10px">
+    <div class="card">
+      <h3>What we tested</h3>
+      <ul>
+        <li>Is the per-pixel confidence calibrated against LiDAR, and can it be fixed?</li>
+        <li>Do calibrated edge weights lower the trajectory error?</li>
+        <li>If not, where does the error come from?</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>How we tested it</h3>
+      <ul>
+        <li>All eleven drives, every fit <b>leave one drive out</b>.</li>
+        <li>LiDAR analyses: fitted on 05 and 07, tested on 00 and 02.</li>
+        <li>Three window sizes: 30/15, 60/30 and 75/30.</li>
+        <li>Paired Wilcoxon test over drives.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section>
+  <h2>The confidence can be calibrated without training</h2>
+  <p class="sub">Calibration error of the predicted squared depth error on held-out drives 00 and 02 (338 million LiDAR pixels). Lower is better.</p>
+  <div class="cols c64" style="zoom:1.08;margin-top:40px">
+    <div style="--lw:250px">
+      <div class="grp">Depth head</div>
+      <div class="hb"><span class="n">raw confidence</span><span class="tr"><i style="width:66.7%"></i></span><b>0.40</b></div>
+      <div class="hb"><span class="n">power law (Deng et al.)</span><span class="tr"><i style="width:41.7%"></i></span><b>0.25</b></div>
+      <div class="hb k"><span>isotonic map (ours)</span><span class="tr"><i style="width:28.3%"></i></span><b>0.17</b></div>
+      <div class="grp" style="margin-top:22px">Point head</div>
+      <div class="hb"><span class="n">raw confidence</span><span class="tr"><i style="width:96.7%"></i></span><b>0.58</b></div>
+      <div class="hb"><span class="n">power law (Deng et al.)</span><span class="tr"><i style="width:86.7%"></i></span><b>0.52</b></div>
+      <div class="hb k"><span>isotonic map (ours)</span><span class="tr"><i style="width:51.7%"></i></span><b>0.31</b></div>
+    </div>
+    <div>
+      <ul>
+        <li>Error falls with confidence, but slower than 1/<i>C</i>: log-log slope <b>−0.71</b> instead of −1.</li>
+        <li>An isotonic map from confidence to expected squared error, fitted on 05 and 07, fixes most of it.</li>
+        <li>At the seam level, mean confidence ranks rotation error (Spearman −0.42) but hardly translation error (−0.15).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section>
+  <h2>But no weighting changes the trajectory</h2>
+  <p class="sub">Mean ATE over eleven drives at window 30/15, loops on. Each weighting is fitted on the other ten drives.</p>
+  <div style="--lw:330px;max-width:1000px;zoom:1.16;margin-top:30px">
+    <div class="hb"><span>equal weights (VGGT-Long)</span><span class="tr"><i style="width:91.3%"></i></span><b>45.66 m</b></div>
+    <div class="hb"><span class="n">uniform, one variance per block</span><span class="tr"><i style="width:90.5%"></i></span><b>45.24 m</b></div>
+    <div class="hb"><span class="n">raw confidence</span><span class="tr"><i style="width:89.7%"></i></span><b>44.85 m</b></div>
+    <div class="hb"><span class="n">geometry (alignment residual)</span><span class="tr"><i style="width:89.2%"></i></span><b>44.61 m</b></div>
+    <div class="hb k"><span>calibrated confidence (ours)</span><span class="tr"><i style="width:89.5%"></i></span><b>44.73 m</b></div>
+    <div class="hb"><span>oracle: weights from the true errors</span><span class="tr"><i style="width:88.8%"></i></span><b>44.38 m</b></div>
+  </div>
+  <div class="take" style="margin-top:30px">All six lie within 3%. Even weights built from the <b>true</b> error of every edge do not help, so better weights are not the missing piece.</div>
+  <div class="foot">For scale: loop closure itself cuts the error by 41% (77.48 m without loops).</div>
+</section>
+
+<!-- 6 -->
+<section>
+  <h2>Almost all of the error sits in one number per seam: the scale</h2>
+  <p class="sub">We replace one component of every seam by its true value and solve the graph again. Mean ATE, eleven drives, 30/15.</p>
+  <div style="--lw:330px;max-width:1000px;zoom:1.16;margin-top:30px">
+    <div class="hb"><span>measured seams</span><span class="tr"><i style="width:91.3%"></i></span><b>45.66 m</b></div>
+    <div class="hb"><span class="n">true rotation</span><span class="tr"><i style="width:87.6%"></i></span><b>43.80 m</b></div>
+    <div class="hb"><span class="n">true translation</span><span class="tr"><i style="width:91.5%"></i></span><b>45.74 m</b></div>
+    <div class="hb k"><span><b>true scale</b></span><span class="tr"><i style="width:29.5%"></i></span><b>14.76 m</b></div>
+    <div class="hb k"><span>true rotation and scale</span><span class="tr"><i style="width:8.3%"></i></span><b>4.15 m</b></div>
+    <div class="hb"><span class="n">everything true</span><span class="tr"><i style="width:3.1%"></i></span><b>1.53 m</b></div>
+  </div>
+  <div class="take" style="margin-top:30px">True scales alone remove <b>68%</b> of the error. The same holds at windows 60/30 and 75/30.</div>
+</section>
+
+<!-- 7 -->
+<section>
+  <h2>The scale error is a bias: VGGT stretches the start of every window</h2>
+  <div class="cols c64" style="margin-top:14px;align-items:center">
+    <img class="fig" src="img/report_mechanism.png" alt="In-window step ratio and seam scale error against travel">
+    <div>
+      <ul>
+        <li><b>(a)</b> Early steps of a window are up to about 8% too long, late steps about 2.5% too short.</li>
+        <li>A seam compares the late part of one window with the early part of the next, so its scale comes out <b>too small</b>.</li>
+        <li>Same sign on all eleven drives: <span class="num">+0.0136 ± 0.0019</span> per seam.</li>
+        <li><b>(b)</b> It grows with how far the car travels in a window relative to scene depth.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="take">Summed along a drive without loops, the map shrinks by a factor of <b>17.6</b> on average, and by 77 on drive 02.</div>
+</section>
+
+<!-- 8 -->
+<section>
+  <h2>Weights redistribute an error. They cannot remove a bias.</h2>
+  <p class="sub">A loop closure leaves a mismatch, and least squares spreads it over the seams in proportion to their variances.</p>
+  <div class="cols c2" style="zoom:1.14;margin-top:30px">
+    <div class="card">
+      <h3>If the seam error were zero-mean noise</h3>
+      <p>Good weights push the mismatch onto the noisy seams, which is right.</p>
+      <p class="small" style="margin:0">Simulation with each drive's measured noise: perfect weights would gain at most <b>5.8%</b>.</p>
+    </div>
+    <div class="card">
+      <h3>With the measured bias</h3>
+      <p>Every seam has the same error. Equal weights spread it evenly, which is already correct.</p>
+      <p class="small" style="margin:0">Perfect variance weights are then <b>worse</b> than equal weights by more than 2% on 7 of 11 drives (up to 21%).</p>
+    </div>
+  </div>
+  <div class="take" style="margin-top:34px">The weightings act on the variance, while the error is in the mean. So we calibrate the mean instead.</div>
+  <div class="foot">Simulation: one loop per drive, that drive's measured noise profile and bias, 2,000 draws.</div>
+</section>
+
+<!-- 9 -->
+<section>
+  <h2>Calibrated seam scale: correct one number per seam</h2>
+  <div class="eq">
+    log <i>s′</i> = log <i>s</i> + <i>c</i>, &nbsp;&nbsp;&nbsp;
+    <i>c</i> = <span class="lab"><span><i>a</i> + <i>b</i> <i>x</i><sub>1</sub></span>fusion (ridge)</span> + <span class="lab"><span><i>g</i>(<i>x</i><sub>2</sub>)</span>isotonic curve</span>
+  </div>
+  <div class="cols c2">
+    <div class="card">
+      <h3><i>x</i><sub>1</sub>: a second scale estimate</h3>
+      <p style="margin:0">Ratio of the two windows' depth predictions of the same pixels in the shared frames (median over confident pixels), compared with the seam scale <i>s</i>.</p>
+    </div>
+    <div class="card">
+      <h3><i>x</i><sub>2</sub>: travel per window</h3>
+      <p style="margin:0">Path length of the shared cameras divided by the median scene depth. This is the quantity the bias grows with.</p>
+    </div>
+  </div>
+  <ul style="margin-top:20px;columns:2;column-gap:44px">
+    <li>Both stages fitted on the seams of the <b>other ten drives</b>.</li>
+    <li>The seam is rescaled about its shared cameras, so they stay in place.</li>
+    <li><b>No extra network inference</b>: uses files VGGT-Long already saves.</li>
+    <li>A <b>30-line patch</b> to VGGT-Long. Loops and weights unchanged.</li>
+  </ul>
+</section>
+
+<!-- 10 -->
+<section>
+  <h2>Mean error falls from 44.70 m to 28.09 m in VGGT-Long's own code</h2>
+  <div class="cols" style="grid-template-columns:900px 1fr;gap:28px;margin-top:8px">
+    <div>
+      <div class="legend" style="margin:0 0 2px 46px"><span><i class="sq" style="background:var(--base)"></i>VGGT-Long</span><span><i class="sq" style="background:var(--acc)"></i>+ calibrated seam scale</span><span style="color:var(--muted)">ATE in metres, window 30/15, loops on</span></div>
+      <svg id="bars" viewBox="0 0 900 440" width="900" height="440" role="img" aria-label="ATE per drive, VGGT-Long and with calibrated seam scale"></svg>
+    </div>
+    <div style="display:grid;gap:12px">
+      <div class="tile"><div class="v">−37%</div><div class="l">mean ATE, eleven drives</div></div>
+      <div class="tile"><div class="v">8 / 1 / 2</div><div class="l">drives better / unchanged / worse</div></div>
+      <div class="tile"><div class="v"><i style="font-weight:400">p</i> = 0.019</div><div class="l">Wilcoxon; interval of the change [−51%, −15%]</div></div>
+      <div class="tile"><div class="v" style="font-size:29px">15.8 → 10.0%</div><div class="l">KITTI relative translation error</div></div>
+    </div>
+  </div>
+  <div class="foot">The gain is carried by the long drives with strong drift. Without 02 and 08 the mean still falls by 20%. Worse: 00 and 07, by 1.4 m and 0.4 m.</div>
+</section>
+
+<!-- 11 -->
+<section>
+  <h2>The map stops shrinking along the drive</h2>
+  <p class="sub">VGGT-Long's own code at 30/15 on drives 02 and 08, point maps and trajectories from above, after alignment to the ground truth.</p>
+  <div style="height:440px"><img class="fig" src="img/report_maps.png" alt="Maps of drives 02 and 08 without and with the calibrated seam scale"></div>
+  <div class="foot">Without the correction, loop closure cannot pull the long middle sections back into place.</div>
+</section>
+
+<!-- 12 -->
+<section>
+  <h2>Drive 08 in 3D: same network passes, one number per seam changed</h2>
+  <div id="cloud3d">
+    <div class="caps">
+      <div>VGGT-Long &nbsp; <b class="num">140.0 m</b></div>
+      <div>+ calibrated seam scale &nbsp; <b class="num">59.8 m</b></div>
+    </div>
+    <div class="stills">
+      <img src="img/cloud08_plain.png" alt="Drive 08, VGGT-Long">
+      <img src="img/cloud08_c4.png" alt="Drive 08, with calibrated seam scale">
+    </div>
+    <div class="stage" data-prevent-swipe>
+      <div class="hint">drag to rotate · scroll to zoom · shift-drag to move <button id="c3reset">reset</button></div>
+    </div>
+  </div>
+  <div class="legend"><span><i style="background:var(--ink)"></i>ground truth</span><span><i style="background:#d1242f"></i>estimated trajectory</span><span>Coloured points: VGGT's reconstruction, aligned to the ground truth.</span></div>
+</section>
+
+<!-- 13 -->
+<section>
+  <h2>All three window sizes: the gain shrinks as windows grow</h2>
+  <div class="cols c64" style="margin-top:16px">
+    <table class="t">
+      <thead><tr><th>Window / overlap</th><th>30/15</th><th>60/30</th><th>75/30</th></tr></thead>
+      <tbody>
+        <tr><td>Seam scale bias</td><td>+0.0136</td><td>+0.0102</td><td>+0.0086</td></tr>
+        <tr><td>Bias per frame of step</td><td>+0.00091</td><td>+0.00034</td><td>+0.00019</td></tr>
+        <tr><td>Shrinking without loops</td><td>×17.6</td><td>×2.4</td><td>×1.7</td></tr>
+        <tr class="sep"><td>VGGT-Long ATE (m)</td><td>45.66</td><td>25.82</td><td>24.61</td></tr>
+        <tr class="hl"><td>Calibrated seam scale</td><td>−38.3%</td><td>−6.2%</td><td>−2.5%</td></tr>
+        <tr><td>Drives better / worse</td><td>8 / 2</td><td>8 / 3</td><td>8 / 3</td></tr>
+        <tr><td>Wilcoxon <i>p</i></td><td>0.019</td><td>0.175</td><td>0.278</td></tr>
+        <tr><td>True seam scale (best possible)</td><td>−68%</td><td>−44%</td><td>−40%</td></tr>
+      </tbody>
+    </table>
+    <div>
+      <ul>
+        <li>The bias the correction removes is about <b>5 times smaller</b> per frame at 75/30.</li>
+        <li>There the drive means range from −0.006 to +0.032, so a correction learned on other drives can point the wrong way (01 and 03 get worse).</li>
+        <li>What remains is mostly random from seam to seam. Calibrating the mean cannot remove it.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot">Eleven drives, loops on. Every correction is fitted on the other ten drives at the same window size.</div>
+</section>
+
+<!-- 14 -->
+<section>
+  <h2>Calibrated weights help a robust kernel tell true loops from false ones</h2>
+  <div style="height:300px;margin-top:8px"><img class="fig" src="img/stress_ratio_vs_fake_loops_w30.png" alt="Worst-case ATE ratio against number of false loops"></div>
+  <div class="cols c2" style="margin-top:14px;gap:36px">
+    <ul>
+      <li>We add 1 to 16 false loops (20 seeds) and solve with the DCS kernel.</li>
+      <li><b>Equal weights fail with a single false loop</b> on every drive.</li>
+    </ul>
+    <ul>
+      <li>On 02, the hardest drive, calibrated confidence is the only weighting that keeps the true loops and still rejects up to four false ones.</li>
+      <li>No weighting is robust on all four drives.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 15 -->
+<section>
+  <h2>What we learned, and what is still open</h2>
+  <div class="cols c2" style="margin-top:18px">
+    <div>
+      <ul>
+        <li>VGGT's confidence <b>can be calibrated</b> without training (0.40 to 0.17).</li>
+        <li>As edge weights it does not improve accuracy, because the error is a <b>bias in the seam scale</b>, and no variance weight removes a bias.</li>
+        <li>Calibrating the <b>mean</b> of the seam scale lowers VGGT-Long's error by <b>37%</b> at window 30/15, with no extra inference.</li>
+        <li>As a weight, calibrated confidence is most useful for <b>robustness</b> to false loops.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Limitations</h3>
+      <ul class="small" style="color:var(--ink)">
+        <li>One dataset, one car and camera; eleven drives.</li>
+        <li>Coefficients must be refitted for each window setting.</li>
+        <li>No reliable gain at 60/30 and 75/30; two drives get worse at 30/15.</li>
+      </ul>
+      <h3 style="margin-top:14px">Next</h3>
+      <ul class="small" style="color:var(--ink)">
+        <li>A lower-noise seam scale for large windows.</li>
+        <li>A second dataset with exact ground truth.</li>
+        <li>Why the in-window profile exists inside the model.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot">Thank you. Questions?</div>
+</section>
+
+<!-- backup 1 -->
+<section>
+  <h2>Backup: All eleven drives at 30/15, with loops</h2>
+  <div style="height:580px;margin-top:6px"><img class="fig" src="img/fig_traj_first_w30_o15.png" alt="Trajectories of all eleven drives"></div>
+</section>
+
+<!-- backup 2 -->
+<section>
+  <h2>Backup: Scale along each drive without loop closure (1 = no drift)</h2>
+  <div style="height:580px;margin-top:6px"><img class="fig" src="img/fig_drift_first_w30_o15.png" alt="Scale drift along each drive"></div>
+</section>
+
+<!-- backup 3 -->
+<section>
+  <h2>Backup: Per-drive ATE at three window settings</h2>
+  <div style="height:520px;margin-top:6px"><img class="fig" src="img/fig_ate.png" alt="ATE per drive at three window settings"></div>
+  <div class="foot">Log scale: VGGT-Long, with the calibrated seam scale, and with the true seam scale (best possible).</div>
+</section>
+
+</div></div>
+
+<script src="vendor/reveal.min.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="cloud08.js"></script>
+<script>
+const PRINT = /print-pdf|static/.test(location.search);
+Reveal.initialize({width:1280, height:720, margin:0.03, center:false, hash:true, controls:!PRINT, progress:!PRINT,
+  slideNumber:'c/t', transition:'fade', transitionSpeed:'fast', backgroundTransition:'none', pdfSeparateFragments:false});
+
+/* per-drive bars (VGGT-Long's own code, 30/15) */
+(function(){
+  const drives=['00','01','02','03','04','05','06','07','08','09','10'];
+  const plain=[9.07,96.33,99.65,19.53,11.22,10.24,10.15,3.98,140.03,50.64,40.86];
+  const ours=[10.43,77.16,47.62,18.04,5.65,7.19,5.81,4.40,59.82,50.49,22.37];
+  const svg=document.getElementById('bars'), NS='http://www.w3.org/2000/svg';
+  const L=46,R=890,T=26,B=392,ymax=150, y=v=>B-(B-T)*v/ymax, slot=(R-L)/drives.length, bw=31;
+  const el=(n,a,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;svg.appendChild(e);return e;};
+  for(const g of [0,50,100,150]){
+    el('line',{x1:L,x2:R,y1:y(g),y2:y(g),stroke:g?'#e6e9ed':'#8c959f','stroke-width':g?1:1.5});
+    el('text',{x:L-8,y:y(g)+5,'text-anchor':'end','font-size':15,fill:'#57606a'},g);
+  }
+  const bar=(x,v,c)=>{const h=B-y(v),r=0;
+    el('path',{d:`M${x},${B}V${y(v)+r}q0,${-r} ${r},${-r}h${bw-2*r}q${r},0 ${r},${r}V${B}z`,fill:c});};
+  drives.forEach((d,i)=>{
+    const x0=L+i*slot+(slot-2*bw-2)/2;
+    bar(x0,plain[i],'#bdbdbd'); bar(x0+bw+2,ours[i],'#2b5fad');
+    const f=v=>v>=100?v.toFixed(0):v.toFixed(1);
+    el('text',{x:x0+bw/2,y:y(plain[i])-6,'text-anchor':'middle','font-size':13.5,fill:'#57606a'},f(plain[i]));
+    el('text',{x:x0+bw+2+bw/2,y:y(ours[i])-6,'text-anchor':'middle','font-size':13.5,fill:'#1f2328','font-weight':650},f(ours[i]));
+    el('text',{x:x0+bw+1,y:B+24,'text-anchor':'middle','font-size':17,fill:'#1f2328'},d);
+  });
+  el('text',{x:(L+R)/2,y:B+46,'text-anchor':'middle','font-size':15,fill:'#57606a'},'KITTI drive');
+})();
+
+/* interactive drive 08 */
+(function(){
+  const host=document.getElementById('cloud3d');
+  if(PRINT||!window.CLOUD||!window.THREE) return;
+  let renderer;
+  try{ renderer=new THREE.WebGLRenderer({antialias:true}); }catch(e){ return; }
+  const stage=host.querySelector('.stage'), cv=renderer.domElement;
+  stage.insertBefore(cv,stage.firstChild); host.classList.add('live');
+  renderer.setClearColor(0xffffff,1);
+  const W=1180,H=468;
+  const bytes=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;};
+  const pos=s=>{const a=new Int16Array(bytes(s).buffer),f=new Float32Array(a.length);
+    for(let i=0;i<a.length;i+=3){f[i]=a[i]/32767;f[i+1]=-a[i+1]/32767;f[i+2]=-a[i+2]/32767;}return f;};
+  const tube=(f,color,r)=>{const p=[];for(let i=0;i<f.length;i+=3){const v=new THREE.Vector3(f[i],f[i+1],f[i+2]);
+      if(!p.length||p[p.length-1].distanceTo(v)>2e-4)p.push(v);}
+    const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p,false,'centripetal'),p.length*3,r,6,false);
+    return new THREE.Mesh(g,new THREE.MeshBasicMaterial({color}));};
+  const gt=pos(CLOUD.gt);
+  const scenes=['plain','c4'].map(k=>{
+    const d=CLOUD[k], sc=new THREE.Scene(), g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.BufferAttribute(pos(d.pos),3));
+    g.setAttribute('color',new THREE.BufferAttribute(bytes(d.col),3,true));
+    sc.add(new THREE.Points(g,new THREE.PointsMaterial({size:1.7,sizeAttenuation:false,vertexColors:true})));
+    sc.add(tube(gt,0x1f2328,0.0032)); sc.add(tube(pos(d.traj),0xd1242f,0.0036));
+    return sc;});
+  const cam=new THREE.PerspectiveCamera(30,(W/2)/H,0.01,30);
+  const V0={az:0.6,el:0.72,d:3.5,tx:0,tz:0}; let v={...V0}, auto=true, on=false;
+  function size(){ const pr=Math.min(3,(window.devicePixelRatio||1)*Math.max(1,Reveal.getScale())); renderer.setPixelRatio(pr); renderer.setSize(W,H,false); }
+  function draw(){
+    cam.position.set(v.tx+v.d*Math.cos(v.el)*Math.sin(v.az), v.d*Math.sin(v.el), v.tz+v.d*Math.cos(v.el)*Math.cos(v.az));
+    cam.lookAt(v.tx,0,v.tz);
+    renderer.setScissorTest(true);
+    scenes.forEach((sc,k)=>{renderer.setViewport(k*W/2,0,W/2,H);renderer.setScissor(k*W/2,0,W/2,H);renderer.render(sc,cam);});
+  }
+  function tick(){ if(!on) return; if(auto) v.az+=0.0016; draw(); requestAnimationFrame(tick); }
+  function vis(e){ const now=e.currentSlide.contains(host); if(now&&!on){on=true;size();tick();} else if(!now) on=false; }
+  Reveal.on('ready',vis); Reveal.on('slidechanged',vis); Reveal.on('resize',()=>{if(on)size();});
+  let drag=null;
+  cv.addEventListener('pointerdown',e=>{auto=false;drag={x:e.clientX,y:e.clientY,pan:e.shiftKey||e.button===2};cv.setPointerCapture(e.pointerId);e.preventDefault();});
+  cv.addEventListener('pointermove',e=>{ if(!drag) return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y; drag.x=e.clientX; drag.y=e.clientY;
+    if(drag.pan){ const k=v.d*0.0012; v.tx-=(Math.cos(v.az)*dx+Math.sin(v.az)*dy)*k; v.tz-=(-Math.sin(v.az)*dx+Math.cos(v.az)*dy)*k; }
+    else { v.az-=dx*0.006; v.el=Math.min(1.5,Math.max(0.08,v.el+dy*0.006)); } });
+  const end=()=>{drag=null;}; cv.addEventListener('pointerup',end); cv.addEventListener('pointercancel',end);
+  cv.addEventListener('wheel',e=>{auto=false;v.d=Math.min(6,Math.max(0.25,v.d*Math.exp(e.deltaY*0.0012)));e.preventDefault();},{passive:false});
+  cv.addEventListener('contextmenu',e=>e.preventDefault());
+  document.getElementById('c3reset').addEventListener('click',()=>{v={...V0};auto=true;});
+})();
+</script>
+</body>
+</html>

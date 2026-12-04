@@ -133,3 +133,9 @@ runs unchanged. The trajectories land in `results/final/runs/upstream/{plain,C4}
 | + calibrated seam scale | 10.43 | 77.16 | 47.62 | 18.04 | 5.65 | 7.19 | 5.81 | 4.40 | 59.82 | 50.49 | 22.37 | **28.09** |
 
 At windows 60/30 and 75/30 the mean changes by −6.2% and −2.5% (not significant); see the report.
+
+## Slides
+
+`slides/slides.pdf` is the presentation. `slides/index.html` is the same deck as an interactive page (open it in
+Chrome or Edge; slide 12 is a 3D view of drive 08 that can be rotated). `python slides/make_standalone.py` packs it
+into one HTML file and `python slides/export_pdf.py` regenerates the PDF.
