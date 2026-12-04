@@ -99,6 +99,14 @@ svg text{font-family:"Segoe UI",system-ui,sans-serif;}
   <div class="art"><img src="img/cloud08_c4.png" alt="Reconstruction of KITTI drive 08"></div>
 </section>
 
+<!-- motivation -->
+<section>
+  <h2>On a long drive, VGGT-Long's map shrinks as the car drives</h2>
+  <p class="sub">KITTI drive 08: ground truth in black, VGGT-Long's trajectory in red, its 3D points in colour.</p>
+  <div style="height:440px"><img class="fig" src="img/cloud08_plain.png" alt="Drive 08 reconstructed by VGGT-Long"></div>
+  <div class="take">Why does this happen, and can the network's own confidence fix it?</div>
+</section>
+
 <!-- 2 -->
 <section>
   <h2>VGGT-Long turns a long drive into a graph of short windows</h2>
@@ -122,23 +130,22 @@ svg text{font-family:"Segoe UI",system-ui,sans-serif;}
 <!-- 3 -->
 <section>
   <h2>Some edges are clearly worse than others. Can VGGT's own confidence tell us which?</h2>
-  <p class="sub">Calibrated confidence should give better edge weights than equal weights, with no training.</p>
-  <div class="cols c2" style="margin-top:10px">
+  <p class="sub">Our hypothesis: calibrated confidence gives better edge weights than equal weights, with no training.</p>
+  <div class="cols c2" style="margin-top:14px">
     <div class="card">
       <h3>What we tested</h3>
       <ul>
-        <li>Is the per-pixel confidence calibrated against LiDAR, and can it be fixed?</li>
-        <li>Do calibrated edge weights lower the trajectory error?</li>
+        <li>Is the confidence calibrated, and can it be fixed?</li>
+        <li>Do calibrated edge weights lower the error?</li>
         <li>If not, where does the error come from?</li>
       </ul>
     </div>
     <div class="card">
       <h3>How we tested it</h3>
       <ul>
-        <li>All eleven drives, every fit <b>leave one drive out</b>.</li>
-        <li>LiDAR analyses: fitted on 05 and 07, tested on 00 and 02.</li>
-        <li>Three window sizes: 30/15, 60/30 and 75/30.</li>
-        <li>Paired Wilcoxon test over drives.</li>
+        <li>All 11 drives, every fit <b>leave one drive out</b></li>
+        <li>LiDAR checks: fit on 05, 07; test on 00, 02</li>
+        <li>Three window sizes: 30/15, 60/30, 75/30</li>
       </ul>
     </div>
   </div>
@@ -161,9 +168,9 @@ svg text{font-family:"Segoe UI",system-ui,sans-serif;}
     </div>
     <div>
       <ul>
-        <li>Error falls with confidence, but slower than 1/<i>C</i>: log-log slope <b>−0.71</b> instead of −1.</li>
-        <li>An isotonic map from confidence to expected squared error, fitted on 05 and 07, fixes most of it.</li>
-        <li>At the seam level, mean confidence ranks rotation error (Spearman −0.42) but hardly translation error (−0.15).</li>
+        <li>Error falls with confidence, but slower than 1/<i>C</i> (slope <b>−0.71</b>).</li>
+        <li>An isotonic curve fitted on other drives fixes most of it.</li>
+        <li>For seams, confidence predicts rotation error, hardly translation error.</li>
       </ul>
     </div>
   </div>
@@ -179,9 +186,9 @@ svg text{font-family:"Segoe UI",system-ui,sans-serif;}
     <div class="hb"><span class="n">raw confidence</span><span class="tr"><i style="width:89.7%"></i></span><b>44.85 m</b></div>
     <div class="hb"><span class="n">geometry (alignment residual)</span><span class="tr"><i style="width:89.2%"></i></span><b>44.61 m</b></div>
     <div class="hb k"><span>calibrated confidence (ours)</span><span class="tr"><i style="width:89.5%"></i></span><b>44.73 m</b></div>
-    <div class="hb"><span>oracle: weights from the true errors</span><span class="tr"><i style="width:88.8%"></i></span><b>44.38 m</b></div>
+    <div class="hb fragment"><span>oracle: weights from the true errors</span><span class="tr"><i style="width:88.8%"></i></span><b>44.38 m</b></div>
   </div>
-  <div class="take" style="margin-top:30px">All six lie within 3%. Even weights built from the <b>true</b> error of every edge do not help, so better weights are not the missing piece.</div>
+  <div class="take fragment" style="margin-top:30px">All six lie within 3%, even weights built from the <b>true</b> error of every edge.</div>
   <div class="foot">For scale: loop closure itself cuts the error by 41% (77.48 m without loops).</div>
 </section>
 
@@ -193,11 +200,11 @@ svg text{font-family:"Segoe UI",system-ui,sans-serif;}
     <div class="hb"><span>measured seams</span><span class="tr"><i style="width:91.3%"></i></span><b>45.66 m</b></div>
     <div class="hb"><span class="n">true rotation</span><span class="tr"><i style="width:87.6%"></i></span><b>43.80 m</b></div>
     <div class="hb"><span class="n">true translation</span><span class="tr"><i style="width:91.5%"></i></span><b>45.74 m</b></div>
-    <div class="hb k"><span><b>true scale</b></span><span class="tr"><i style="width:29.5%"></i></span><b>14.76 m</b></div>
-    <div class="hb k"><span>true rotation and scale</span><span class="tr"><i style="width:8.3%"></i></span><b>4.15 m</b></div>
-    <div class="hb"><span class="n">everything true</span><span class="tr"><i style="width:3.1%"></i></span><b>1.53 m</b></div>
+    <div class="fragment hb k"><span><b>true scale</b></span><span class="tr"><i style="width:29.5%"></i></span><b>14.76 m</b></div>
+    <div class="fragment hb k"><span>true rotation and scale</span><span class="tr"><i style="width:8.3%"></i></span><b>4.15 m</b></div>
+    <div class="fragment hb"><span class="n">everything true</span><span class="tr"><i style="width:3.1%"></i></span><b>1.53 m</b></div>
   </div>
-  <div class="take" style="margin-top:30px">True scales alone remove <b>68%</b> of the error. The same holds at windows 60/30 and 75/30.</div>
+  <div class="take fragment" style="margin-top:30px">True scales alone remove <b>68%</b> of the error. The same holds at windows 60/30 and 75/30.</div>
 </section>
 
 <!-- 7 -->
@@ -207,10 +214,9 @@ svg text{font-family:"Segoe UI",system-ui,sans-serif;}
     <img class="fig" src="img/report_mechanism.png" alt="In-window step ratio and seam scale error against travel">
     <div>
       <ul>
-        <li><b>(a)</b> Early steps of a window are up to about 8% too long, late steps about 2.5% too short.</li>
-        <li>A seam compares the late part of one window with the early part of the next, so its scale comes out <b>too small</b>.</li>
-        <li>Same sign on all eleven drives: <span class="num">+0.0136 ± 0.0019</span> per seam.</li>
-        <li><b>(b)</b> It grows with how far the car travels in a window relative to scene depth.</li>
+        <li><b>(a)</b> Early steps of a window are too long (up to 8%), late steps too short.</li>
+        <li>A seam joins the end of one window to the start of the next, so its scale comes out <b>too small</b>, on all 11 drives.</li>
+        <li><b>(b)</b> Worse when the car moves far relative to scene depth.</li>
       </ul>
     </div>
   </div>
@@ -242,23 +248,22 @@ svg text{font-family:"Segoe UI",system-ui,sans-serif;}
   <h2>Calibrated seam scale: correct one number per seam</h2>
   <div class="eq">
     log <i>s′</i> = log <i>s</i> + <i>c</i>, &nbsp;&nbsp;&nbsp;
-    <i>c</i> = <span class="lab"><span><i>a</i> + <i>b</i> <i>x</i><sub>1</sub></span>fusion (ridge)</span> + <span class="lab"><span><i>g</i>(<i>x</i><sub>2</sub>)</span>isotonic curve</span>
+    <i>c</i> = <span class="lab"><span><i>a</i> + <i>b</i> <i>x</i><sub>1</sub></span>linear fit</span> + <span class="lab"><span><i>g</i>(<i>x</i><sub>2</sub>)</span>isotonic curve</span>
   </div>
   <div class="cols c2">
     <div class="card">
       <h3><i>x</i><sub>1</sub>: a second scale estimate</h3>
-      <p style="margin:0">Ratio of the two windows' depth predictions of the same pixels in the shared frames (median over confident pixels), compared with the seam scale <i>s</i>.</p>
+      <p style="margin:0">The two windows' depth maps of the same pixels give an independent estimate of the seam scale.</p>
     </div>
     <div class="card">
       <h3><i>x</i><sub>2</sub>: travel per window</h3>
-      <p style="margin:0">Path length of the shared cameras divided by the median scene depth. This is the quantity the bias grows with.</p>
+      <p style="margin:0">How far the cameras moved, divided by scene depth: what the bias grows with.</p>
     </div>
   </div>
-  <ul style="margin-top:20px;columns:2;column-gap:44px">
-    <li>Both stages fitted on the seams of the <b>other ten drives</b>.</li>
-    <li>The seam is rescaled about its shared cameras, so they stay in place.</li>
-    <li><b>No extra network inference</b>: uses files VGGT-Long already saves.</li>
-    <li>A <b>30-line patch</b> to VGGT-Long. Loops and weights unchanged.</li>
+  <ul style="margin-top:26px">
+    <li>Fitted on the seams of the <b>other ten drives</b></li>
+    <li><b>No extra network inference</b>, loops and weights unchanged</li>
+    <li>A <b>30-line patch</b> to VGGT-Long's code</li>
   </ul>
 </section>
 
@@ -310,25 +315,21 @@ svg text{font-family:"Segoe UI",system-ui,sans-serif;}
 <!-- 13 -->
 <section>
   <h2>All three window sizes: the gain shrinks as windows grow</h2>
-  <div class="cols c64" style="margin-top:16px">
-    <table class="t">
+  <div class="cols c64" style="margin-top:24px">
+    <table class="t" style="font-size:24px">
       <thead><tr><th>Window / overlap</th><th>30/15</th><th>60/30</th><th>75/30</th></tr></thead>
       <tbody>
-        <tr><td>Seam scale bias</td><td>+0.0136</td><td>+0.0102</td><td>+0.0086</td></tr>
-        <tr><td>Bias per frame of step</td><td>+0.00091</td><td>+0.00034</td><td>+0.00019</td></tr>
-        <tr><td>Shrinking without loops</td><td>×17.6</td><td>×2.4</td><td>×1.7</td></tr>
-        <tr class="sep"><td>VGGT-Long ATE (m)</td><td>45.66</td><td>25.82</td><td>24.61</td></tr>
-        <tr class="hl"><td>Calibrated seam scale</td><td>−38.3%</td><td>−6.2%</td><td>−2.5%</td></tr>
-        <tr><td>Drives better / worse</td><td>8 / 2</td><td>8 / 3</td><td>8 / 3</td></tr>
-        <tr><td>Wilcoxon <i>p</i></td><td>0.019</td><td>0.175</td><td>0.278</td></tr>
-        <tr><td>True seam scale (best possible)</td><td>−68%</td><td>−44%</td><td>−40%</td></tr>
+        <tr><td>Map shrinks without loops</td><td>×17.6</td><td>×2.4</td><td>×1.7</td></tr>
+        <tr><td>VGGT-Long error (m)</td><td>45.66</td><td>25.82</td><td>24.61</td></tr>
+        <tr class="hl"><td>With calibrated seam scale</td><td>−38%</td><td>−6%</td><td>−2.5%</td></tr>
+        <tr><td>Wilcoxon <i>p</i></td><td>0.019</td><td>0.18</td><td>0.28</td></tr>
       </tbody>
     </table>
     <div>
       <ul>
-        <li>The bias the correction removes is about <b>5 times smaller</b> per frame at 75/30.</li>
-        <li>There the drive means range from −0.006 to +0.032, so a correction learned on other drives can point the wrong way (01 and 03 get worse).</li>
-        <li>What remains is mostly random from seam to seam. Calibrating the mean cannot remove it.</li>
+        <li>Larger windows have far less bias to remove: about 5 times less per frame at 75/30.</li>
+        <li>Most drives still improve, but a few get worse, so the mean barely moves.</li>
+        <li>What remains is random from seam to seam; a correction of the mean cannot remove it.</li>
       </ul>
     </div>
   </div>
@@ -337,65 +338,64 @@ svg text{font-family:"Segoe UI",system-ui,sans-serif;}
 
 <!-- 14 -->
 <section>
-  <h2>Calibrated weights help a robust kernel tell true loops from false ones</h2>
-  <div style="height:300px;margin-top:8px"><img class="fig" src="img/stress_ratio_vs_fake_loops_w30.png" alt="Worst-case ATE ratio against number of false loops"></div>
-  <div class="cols c2" style="margin-top:14px;gap:36px">
-    <ul>
-      <li>We add 1 to 16 false loops (20 seeds) and solve with the DCS kernel.</li>
-      <li><b>Equal weights fail with a single false loop</b> on every drive.</li>
-    </ul>
-    <ul>
-      <li>On 02, the hardest drive, calibrated confidence is the only weighting that keeps the true loops and still rejects up to four false ones.</li>
-      <li>No weighting is robust on all four drives.</li>
-    </ul>
+  <h2>Where weights do matter: rejecting false loop closures</h2>
+  <p class="sub">Drive 02, window 30/15, DCS robust kernel, 20 random sets of false loops.</p>
+  <div style="height:375px"><img class="fig" src="img/false_loops_02.png" alt="Error ratio against number of false loops on drive 02"></div>
+  <div class="cols c2" style="margin-top:12px;gap:36px">
+    <ul><li><b>Equal weights break with a single false loop</b>, on every drive we tested.</li></ul>
+    <ul><li>Calibrated confidence keeps the true loops and rejects up to four false ones. No weighting is robust on every drive.</li></ul>
   </div>
 </section>
 
 <!-- 15 -->
 <section>
-  <h2>What we learned, and what is still open</h2>
-  <div class="cols c2" style="margin-top:18px">
+  <h2>Limitations and next steps</h2>
+  <div class="cols c2" style="margin-top:24px">
     <div>
+      <h3 style="font-size:25px;margin-bottom:12px">Limitations</h3>
       <ul>
-        <li>VGGT's confidence <b>can be calibrated</b> without training (0.40 to 0.17).</li>
-        <li>As edge weights it does not improve accuracy, because the error is a <b>bias in the seam scale</b>, and no variance weight removes a bias.</li>
-        <li>Calibrating the <b>mean</b> of the seam scale lowers VGGT-Long's error by <b>37%</b> at window 30/15, with no extra inference.</li>
-        <li>As a weight, calibrated confidence is most useful for <b>robustness</b> to false loops.</li>
+        <li>One dataset, one car and camera, 11 drives</li>
+        <li>Coefficients refitted for each window size</li>
+        <li>No reliable gain at 60/30 and 75/30</li>
       </ul>
     </div>
-    <div class="card">
-      <h3>Limitations</h3>
-      <ul class="small" style="color:var(--ink)">
-        <li>One dataset, one car and camera; eleven drives.</li>
-        <li>Coefficients must be refitted for each window setting.</li>
-        <li>No reliable gain at 60/30 and 75/30; two drives get worse at 30/15.</li>
-      </ul>
-      <h3 style="margin-top:14px">Next</h3>
-      <ul class="small" style="color:var(--ink)">
-        <li>A lower-noise seam scale for large windows.</li>
-        <li>A second dataset with exact ground truth.</li>
-        <li>Why the in-window profile exists inside the model.</li>
+    <div>
+      <h3 style="font-size:25px;margin-bottom:12px">Next</h3>
+      <ul>
+        <li>A less noisy seam scale for large windows</li>
+        <li>A second dataset with exact ground truth</li>
+        <li>Why VGGT stretches the start of a window</li>
       </ul>
     </div>
   </div>
-  <div class="foot">Thank you. Questions?</div>
+</section>
+
+<!-- summary -->
+<section>
+  <h2>What we contribute</h2>
+  <ol style="margin-top:34px;font-size:29px;line-height:1.45;padding-left:34px">
+    <li style="margin-bottom:22px">VGGT's confidence <b>can be calibrated</b> without training: calibration error 0.40 → 0.17.</li>
+    <li style="margin-bottom:22px">The trajectory error is a <b>bias in the seam scale</b>, so edge weights cannot remove it.</li>
+    <li style="margin-bottom:22px">Calibrating the <b>mean</b> of the seam scale cuts VGGT-Long's error by <b>37%</b> (44.70 → 28.09 m), with no extra network inference.</li>
+  </ol>
+  <p class="small" style="margin-top:26px">As edge weights, calibrated confidence helps most with robustness to false loop closures.</p>
 </section>
 
 <!-- backup 1 -->
 <section>
-  <h2>Backup: All eleven drives at 30/15, with loops</h2>
+  <h2>All eleven drives at window 30/15, with loops</h2>
   <div style="height:580px;margin-top:6px"><img class="fig" src="img/fig_traj_first_w30_o15.png" alt="Trajectories of all eleven drives"></div>
 </section>
 
 <!-- backup 2 -->
 <section>
-  <h2>Backup: Scale along each drive without loop closure (1 = no drift)</h2>
+  <h2>Scale along each drive without loop closure (1 = no drift)</h2>
   <div style="height:580px;margin-top:6px"><img class="fig" src="img/fig_drift_first_w30_o15.png" alt="Scale drift along each drive"></div>
 </section>
 
 <!-- backup 3 -->
 <section>
-  <h2>Backup: Per-drive ATE at three window settings</h2>
+  <h2>Error per drive at three window sizes</h2>
   <div style="height:520px;margin-top:6px"><img class="fig" src="img/fig_ate.png" alt="ATE per drive at three window settings"></div>
   <div class="foot">Log scale: VGGT-Long, with the calibrated seam scale, and with the true seam scale (best possible).</div>
 </section>
@@ -407,6 +407,7 @@ svg text{font-family:"Segoe UI",system-ui,sans-serif;}
 <script src="cloud08.js"></script>
 <script>
 const PRINT = /print-pdf|static/.test(location.search);
+if (PRINT) document.querySelectorAll('.fragment').forEach(e => e.classList.remove('fragment'));
 Reveal.initialize({width:1280, height:720, margin:0.03, center:false, hash:true, controls:!PRINT, progress:!PRINT,
   slideNumber:'c/t', transition:'fade', transitionSpeed:'fast', backgroundTransition:'none', pdfSeparateFragments:false});
 
